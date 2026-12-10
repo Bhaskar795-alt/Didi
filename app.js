@@ -30,11 +30,12 @@ function ctx(){AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(A
 function tone(f,t,d,ty='sine',v=.12){try{const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d)}catch(e){}}
 function heart(n=1,pool=['💗','💖','💜','🌸','✨']){for(let i=0;i<n;i++)setTimeout(()=>{const h=document.createElement('div');h.className='heart';h.textContent=pool[Math.random()*pool.length|0];h.style.left=Math.random()*96+'vw';h.style.fontSize=14+Math.random()*20+'px';h.style.setProperty('--d',4+Math.random()*4+'s');document.body.appendChild(h);setTimeout(()=>h.remove(),8500)},i*60)}
 function paint(){document.querySelectorAll('.dots i').forEach((d,i)=>d.classList.toggle('f',i<pin.length))}
-function press(k){if(busy||scene!='lock')return;ctx();tone(900,0,.06,'triangle',.05);if(k=='b')pin=pin.slice(0,-1);else if(pin.length<4)pin+=k;paint();$('#err').textContent='';if(pin.length==4)check()}
+let au=false;function unlockAudio(){if(au)return;au=true;const a=$('#bgm');a.muted=true;a.play().then(()=>{a.pause();a.currentTime=0;a.muted=false}).catch(()=>{a.muted=false})}
+function press(k){if(busy||scene!='lock')return;ctx();unlockAudio();tone(900,0,.06,'triangle',.05);if(k=='b')pin=pin.slice(0,-1);else if(pin.length<4)pin+=k;paint();$('#err').textContent='';if(pin.length==4)check()}
 async function check(){busy=true;await sleep(200);
  if(btoa('riya'+pin)==OK){
   [659,784,988,1319,1568,1976].forEach((f,i)=>tone(f,i*.09,.9,'sine',.13));heart(30);
-  $('.phone').classList.add('unlock');$('#bgm').play().catch(()=>{});
+  $('.phone').classList.add('unlock');{const a=$('#bgm');a.currentTime=0;a.play().catch(()=>{on=false;$('#mus').textContent='🔇'})}
   await sleep(1000);show('code2');await typeIn('#code2',CODE2);show('sky');startSky();
  }else{
   tone(170,0,.3,'sawtooth',.08);navigator.vibrate&&navigator.vibrate(200);
